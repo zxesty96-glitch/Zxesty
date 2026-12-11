@@ -2,15 +2,26 @@
 import { useState } from 'react'
 import { browser } from '@/lib/sb'
 export default function Login() {
-  const [email, setEmail] = useState(''), [pw, setPw] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
-  async function go(e: React.FormEvent) {
+  const [email, setEmail] = useState(''), [code, setCode] = useState(''), [sent, setSent] = useState(false), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
+  const mail = () => email.trim().toLowerCase()
+  async function send(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr('')
-    const { error } = await browser().auth.signInWithPassword({ email, password: pw })
-    setBusy(false); if (error) return setErr('setErr(error.message).')
-    location.href = '/admin'
+    const { error } = await browser().auth.signInWithOtp({ email: mail(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/auth/callback' } })
+    setBusy(false); if (error) return setErr(error.message); setSent(true)
   }
-  return <form onSubmit={go} className="wrap flex max-w-sm flex-col gap-3 pt-24"><h1 className="mb-3 text-2xl font-extrabold">Sign in to Studio</h1>
-    <input className="input" type="email" required autoComplete="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
-    <input className="input" type="password" required autoComplete="current-password" placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} />
-    {err && <p className="text-sm text-red-400">{err}</p>}<button className="btn justify-center bg-paper text-ink hover:bg-white" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button></form>
+  async function verify(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setErr('')
+    const { error } = await browser().auth.verifyOtp({ email: mail(), token: code.trim(), type: 'email' })
+    setBusy(false); if (error) return setErr(error.message); location.href = '/admin'
+  }
+  return <form onSubmit={sent ? verify : send} className="wrap flex max-w-sm flex-col gap-3 pt-24">
+    <h1 className="mb-1 text-2xl font-extrabold">Sign in to Studio</h1>
+    {!sent ? <><p className="text-sm text-mute">Enter your email. We'll send you a sign-in code.</p>
+      <input className="input" type="email" required autoComplete="email" autoCapitalize="none" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} /></>
+    : <><p className="text-sm text-mute">Code sent to {mail()}. Enter it below, or open the link in the email.</p>
+      <input className="input tracking-[0.3em]" inputMode="numeric" autoComplete="one-time-code" required placeholder="Code" value={code} onChange={(e) => setCode(e.target.value)} />
+      <button type="button" className="text-left text-sm text-mute underline" onClick={() => { setSent(false); setCode('') }}>Use a different email</button></>}
+    {err && <p className="text-sm text-red-400">{err}</p>}
+    <button className="btn justify-center bg-paper text-ink hover:bg-white" disabled={busy}>{busy ? 'Please wait…' : sent ? 'Sign in' : 'Send code'}</button>
+  </form>
 }
