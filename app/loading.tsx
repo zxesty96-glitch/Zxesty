@@ -1,0 +1,1 @@
+export default function Loading() { return <div className="wrap grid gap-5 pt-10 sm:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="aspect-video animate-pulse rounded-lg bg-raise" />)}</div> }
