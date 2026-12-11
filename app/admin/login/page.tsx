@@ -6,7 +6,7 @@ export default function Login() {
   async function go(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr('')
     const { error } = await browser().auth.signInWithPassword({ email, password: pw })
-    setBusy(false); if (error) return setErr('Wrong email or password.')
+    setBusy(false); if (error) return setErr('setErr(error.message).')
     location.href = '/admin'
   }
   return <form onSubmit={go} className="wrap flex max-w-sm flex-col gap-3 pt-24"><h1 className="mb-3 text-2xl font-extrabold">Sign in to Studio</h1>
