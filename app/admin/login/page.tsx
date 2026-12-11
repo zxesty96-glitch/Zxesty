@@ -16,12 +16,12 @@ export default function Login() {
   }
   return <form onSubmit={sent ? verify : send} className="wrap flex max-w-sm flex-col gap-3 pt-24">
     <h1 className="mb-1 text-2xl font-extrabold">Sign in to Studio</h1>
-    {!sent ? <><p className="text-sm text-mute">Enter your email. We'll send you a sign-in code.</p>
+    {!sent ? <><p className="text-sm text-mute">Enter your email. We'll send you a sign-in link.</p>
       <input className="input" type="email" required autoComplete="email" autoCapitalize="none" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} /></>
-    : <><p className="text-sm text-mute">Code sent to {mail()}. Enter it below, or open the link in the email.</p>
+    : <><p className="text-sm text-mute">Link sent to {mail()}. Open it in this browser. If your email shows a code, enter it below.</p>
       <input className="input tracking-[0.3em]" inputMode="numeric" autoComplete="one-time-code" required placeholder="Code" value={code} onChange={(e) => setCode(e.target.value)} />
       <button type="button" className="text-left text-sm text-mute underline" onClick={() => { setSent(false); setCode('') }}>Use a different email</button></>}
     {err && <p className="text-sm text-red-400">{err}</p>}
-    <button className="btn justify-center bg-paper text-ink hover:bg-white" disabled={busy}>{busy ? 'Please wait…' : sent ? 'Sign in' : 'Send code'}</button>
+    <button className="btn justify-center bg-paper text-ink hover:bg-white" disabled={busy}>{busy ? 'Please wait…' : sent ? 'Sign in' : 'Send link'}</button>
   </form>
 }
